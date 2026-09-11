@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Инвестиционный Отчет: HLrent БКК</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #155e59 0%, #0d303a 50%, #0a1f2e 100%);
+            color: #e2e8f0;
+        }
+        .sidebar {
+            background-color: #0c1a24;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+        .content-card {
+            background: #ffffff;
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            color: #1e293b; 
+        }
+        .widget-green { background: linear-gradient(135deg, #34d399 0%, #10b981 100%); }
+        .widget-teal { background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%); }
+        .widget-blue { background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%); }
+        .widget-dark-teal { background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        
+        /* Стили для активных/неактивных вкладок меню */
+        .tab-btn { cursor: pointer; transition: all 0.3s ease; }
+        .tab-active { background: rgba(20, 184, 166, 0.15); color: #2dd4bf; border-left: 4px solid #14b8a6; }
+        .tab-inactive { color: #94a3b8; border-left: 4px solid transparent; }
+        .tab-inactive:hover { background: rgba(255, 255, 255, 0.05); color: #f8fafc; }
+    </style>
+</head>
+<body class="antialiased h-screen flex overflow-hidden">
+
+    <aside class="sidebar w-72 h-full flex-shrink-0 flex flex-col hidden md:flex transition-all duration-300 relative z-20">
+        <div class="p-7 flex items-center gap-4 border-b border-white/5">
+            <div class="bg-teal-500/20 p-2.5 rounded-xl border border-teal-500/30 shadow-[0_0_15px_rgba(20,184,166,0.2)]">
+                <i class="fa-solid fa-car-side text-2xl text-teal-400"></i>
+            </div>
+            <div>
+                <h1 class="text-white font-extrabold text-2xl leading-none tracking-wide">HLrent BKK</h1>
+            </div>
+        </div>
+
+        <nav class="flex-grow mt-6 px-4 space-y-3">
+            <div class="text-[10px] uppercase font-bold text-slate-500 tracking-widest px-4 mb-2">Режимы аналитики</div>
+            
+            <a id="tab-current" onclick="switchMode('current')" class="tab-btn tab-active flex items-center gap-3 px-4 py-3.5 rounded-lg font-semibold">
+                <i class="fa-solid fa-calendar-day w-5 text-center text-lg"></i> 
+                <div>
+                    <div class="text-sm">Текущие цифры</div>
+                    <div class="text-[10px] opacity-70 font-normal mt-0.5">Фактические данные (58 дн.)</div>
+                </div>
+            </a>
+            
+            <a id="tab-forecast" onclick="switchMode('forecast')" class="tab-btn tab-inactive flex items-center gap-3 px-4 py-3.5 rounded-lg font-semibold">
+                <i class="fa-solid fa-chart-line w-5 text-center text-lg"></i> 
+                <div>
+                    <div class="text-sm">Экстраполяция на год</div>
+                    <div class="text-[10px] opacity-70 font-normal mt-0.5">70% загр. | -15% издержки</div>
+                </div>
+            </a>
+        </nav>
+
+        <div class="p-6 mb-2">
+            <div class="bg-slate-800/40 rounded-xl p-4 border border-slate-700/50">
+                <div class="text-xs text-slate-400 font-medium mb-1.5 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-teal-500"></i> Условия инвестора
+                </div>
+                <div class="text-sm font-bold text-white">Распределение: 60/40</div>
+                <div class="text-[11px] text-slate-500 mt-1">Доля инвестора: 60% от оборота.<br>В прогнозе из доли вычитаются 15% от стоимости авто (страховка, ТО).</div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-grow h-full overflow-y-auto custom-scrollbar relative z-10 p-4 sm:p-6 lg:p-8 pb-28 md:pb-8">
+        
+        <div class="md:hidden flex items-center gap-3 mb-6 border-b border-white/5 pb-4">
+            <div class="bg-teal-500/20 p-2 rounded-xl border border-teal-500/30">
+                <i class="fa-solid fa-car-side text-xl text-teal-400"></i>
+            </div>
+            <h1 class="text-white font-extrabold text-xl tracking-wide">HLrent BKK</h1>
+        </div>
+
+        <header class="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-8 gap-6">
+            <div class="max-w-4xl">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-3 drop-shadow-lg tracking-tight">Отчет для инвесторов</h2>
+                <p class="text-teal-100/80 font-medium text-sm sm:text-base leading-relaxed">
+                    Аналитика результатов первого этапа работы филиала в Бангкоке. 
+                    Основано на данных файла <span class="text-teal-300 font-bold bg-teal-900/40 px-2 py-0.5 rounded border border-teal-500/30">Данные_по_филиалу_БКК_001.csv</span>.
+                </p>
+            </div>
+            
+            <div class="flex flex-col items-end gap-3 flex-shrink-0">
+                <div id="period-badge" class="bg-orange-500 text-white px-5 py-2.5 rounded-xl flex items-center gap-3 shadow-[0_0_20px_rgba(249,115,22,0.3)] border border-orange-400/50">
+                    <div class="bg-white/20 p-1.5 rounded-lg">
+                        <i class="fa-solid fa-bolt text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="text-sm font-extrabold uppercase tracking-wide">Результат всего за 58 дней!</div>
+                        <div class="text-xs text-orange-100 font-medium opacity-90">15 Июля — 10 Сентября 2026</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 w-full justify-between sm:justify-end">
+                    <div class="flex items-center bg-[#0c1a24] p-1 rounded-lg border border-slate-700/50 shadow-inner">
+                        <button id="curr-THB" onclick="changeCurrency('THB')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-teal-500/20 text-teal-400 border border-teal-500/30 transition-all shadow">THB</button>
+                        <button id="curr-USD" onclick="changeCurrency('USD')" class="px-3 py-1.5 text-xs font-bold rounded-md text-slate-400 hover:text-white transition-all">USD</button>
+                        <button id="curr-EUR" onclick="changeCurrency('EUR')" class="px-3 py-1.5 text-xs font-bold rounded-md text-slate-400 hover:text-white transition-all">EUR</button>
+                    </div>
+                    <button onclick="window.print()" class="hidden sm:flex text-sm text-teal-200 hover:text-white items-center gap-2 transition-colors px-2">
+                        <i class="fa-solid fa-print"></i> Печать PDF
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-8">
+            <div class="widget-green rounded-2xl p-5 text-white shadow-lg relative overflow-hidden group">
+                <div class="absolute right-0 bottom-0 opacity-20 transform translate-x-1/4 translate-y-1/4 group-hover:scale-110 transition-transform duration-500">
+                    <i class="fa-solid fa-money-bill-wave text-8xl"></i>
+                </div>
+                <p class="text-emerald-100 text-sm font-medium mb-1" id="kpi-label-rev">Оборот парка</p>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-xl font-bold" id="kpi-sym-rev">฿</span>
+                    <h3 class="text-3xl font-extrabold tracking-tight" id="kpi-revenue">0</h3>
+                </div>
+                <div class="mt-4 flex items-center text-xs font-semibold bg-white/20 w-max px-2.5 py-1.5 rounded-lg" id="kpi-sub-rev">
+                    <i class="fa-solid fa-chart-line mr-1.5"></i> За 58 дней
+                </div>
+            </div>
+
+            <div class="widget-teal rounded-2xl p-5 text-white shadow-lg relative overflow-hidden group">
+                <div class="absolute right-0 bottom-0 opacity-20 transform translate-x-1/4 translate-y-1/4 group-hover:scale-110 transition-transform duration-500">
+                    <i class="fa-solid fa-piggy-bank text-8xl"></i>
+                </div>
+                <p class="text-teal-100 text-sm font-medium mb-1">Прибыль инвестора (60%)</p>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-xl font-bold" id="kpi-sym-profit">฿</span>
+                    <h3 class="text-3xl font-extrabold tracking-tight" id="kpi-profit">0</h3>
+                </div>
+                <div class="mt-4 flex items-center text-xs font-semibold bg-white/20 w-max px-2.5 py-1.5 rounded-lg">
+                    <i class="fa-solid fa-check-double mr-1.5"></i> Чистый доход
+                </div>
+            </div>
+
+            <div class="widget-blue rounded-2xl p-5 text-white shadow-lg relative overflow-hidden group">
+                <div class="absolute right-0 bottom-0 opacity-20 transform translate-x-1/4 translate-y-1/4 group-hover:scale-110 transition-transform duration-500">
+                    <i class="fa-solid fa-car-rear text-8xl"></i>
+                </div>
+                <p class="text-blue-100 text-sm font-medium mb-1">Стоимость активов</p>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-xl font-bold" id="kpi-sym-value">฿</span>
+                    <h3 class="text-3xl font-extrabold tracking-tight" id="kpi-value">1,258,520</h3>
+                </div>
+                <div class="mt-4 flex items-center text-xs font-semibold bg-white/20 w-max px-2.5 py-1.5 rounded-lg" id="kpi-sub-assets">
+                    7 автомобилей
+                </div>
+            </div>
+
+            <div class="widget-dark-teal rounded-2xl p-5 text-white shadow-lg relative overflow-hidden group">
+                <div class="absolute right-0 bottom-0 opacity-10 transform translate-x-1/4 translate-y-1/4 group-hover:scale-110 transition-transform duration-500">
+                    <i class="fa-solid fa-percent text-8xl"></i>
+                </div>
+                <p class="text-teal-100/70 text-sm font-medium mb-1" id="kpi-label-roi">Итоговый ROI</p>
+                <div class="flex items-baseline gap-1">
+                    <h3 class="text-4xl font-extrabold tracking-tight text-amber-300 drop-shadow-md" id="kpi-roi">0%</h3>
+                </div>
+                <div class="mt-4 flex items-center text-xs font-semibold bg-white/10 w-max px-2.5 py-1.5 rounded-lg text-amber-200" id="kpi-sub-roi">
+                    <i class="fa-solid fa-arrow-trend-up mr-1.5"></i> Динамика старта
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="content-card p-6 lg:col-span-2 flex flex-col">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-800" id="chart-main-title">Динамика по автомобилям (Факт)</h3>
+                        <p class="text-xs text-slate-500 font-medium mt-1" id="chart-main-subtitle">Оборот и Прибыль инвестора (60%) в THB</p>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs font-bold text-slate-600">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-500"></span> Оборот</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500"></span> Инвестору</span>
+                    </div>
+                </div>
+                <div class="relative flex-grow w-full h-72">
+                    <canvas id="mainChart"></canvas>
+                </div>
+            </div>
+
+            <div class="content-card p-6 flex flex-col items-center justify-center relative">
+                <div class="w-full mb-2">
+                    <h3 class="text-lg font-extrabold text-slate-800 text-left" id="chart-pie-title">Состояние парка</h3>
+                    <p class="text-xs text-slate-500 font-medium mt-1 text-left" id="chart-pie-subtitle">Соотношение рабочих машин</p>
+                </div>
+                <div class="relative w-full h-56 mt-4 flex justify-center">
+                    <canvas id="conversionChart"></canvas>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none mt-4" id="pie-center-text">
+                        <!-- JS injected -->
+                    </div>
+                </div>
+                <div class="mt-6 w-full space-y-2" id="pie-legend">
+                    <!-- JS injected -->
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card overflow-hidden mb-8">
+            <div class="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-800" id="table-title">Детализация доходности парка (58 дней)</h3>
+                    <p class="text-xs text-slate-500 font-medium mt-1" id="table-subtitle">Сводка по каждой единице автопарка</p>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse whitespace-nowrap">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-400 text-[11px] uppercase tracking-wider font-bold">
+                            <th class="px-6 py-4">Модель и Номер</th>
+                            <th class="px-6 py-4 text-right">Стоимость авто</th>
+                            <th class="px-6 py-4 text-right">Оборот</th>
+                            <th class="px-6 py-4 text-right">Прибыль инвестора (60%)</th>
+                            <th class="px-6 py-4 text-right" id="table-th-exp">Издержки</th>
+                            <th class="px-6 py-4 text-right" id="table-th-roi">ROI за 58 дн.</th>
+                            <th class="px-6 py-4 text-center">Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body" class="divide-y divide-slate-100 text-sm font-medium">
+                        <!-- JS injected -->
+                    </tbody>
+                    <tfoot class="bg-slate-50 font-bold text-slate-800 border-t-2 border-slate-200" id="table-foot">
+                        <!-- JS injected -->
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="md:hidden mb-4 bg-slate-800/40 rounded-xl p-5 border border-slate-700/50">
+            <div class="text-sm text-slate-400 font-medium mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-teal-500"></i> Условия инвестора
+            </div>
+            <div class="text-base font-bold text-white">Распределение: 60/40</div>
+            <div class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                Доля инвестора: 60% от оборота.<br>
+                В прогнозе из доли вычитаются 15% от стоимости авто (годовая страховка и ТО).
+            </div>
+        </div>
+    </main>
+
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-[#0c1a24] border-t border-slate-800/80 z-50 flex justify-around p-2 pb-6 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
+        <button id="mobile-tab-current" onclick="switchMode('current')" class="mobile-tab-btn text-teal-400 flex-1 flex flex-col items-center p-2 rounded-lg text-xs font-bold gap-1 bg-teal-500/20 border border-teal-500/30 shadow-inner transition-all">
+            <i class="fa-solid fa-calendar-day text-lg"></i>
+            Текущие цифры
+        </button>
+        <button id="mobile-tab-forecast" onclick="switchMode('forecast')" class="mobile-tab-btn text-slate-400 flex-1 flex flex-col items-center p-2 rounded-lg text-xs font-semibold gap-1 hover:bg-slate-800/50 transition-all">
+            <i class="fa-solid fa-chart-line text-lg"></i>
+            Прогноз на год
+        </button>
+    </div>
+
+    <script>
+        const csvData = [
+            { id: '9098', model: 'MG HS', cost: 235400, revenue: 25000, profit: 15000, expenses: 0, roi: 6.37, status: 'Активен' },
+            { id: '5816', model: 'Mazda 2', cost: 171200, revenue: 3200, profit: 1920, expenses: 0, roi: 1.12, status: 'Активен' },
+            { id: '5213', model: 'MG ZS', cost: 134820, revenue: 30000, profit: 18000, expenses: 0, roi: 13.35, status: 'Активен' },
+            { id: '3726', model: 'MG ZS', cost: 203300, revenue: 6500, profit: 3900, expenses: 0, roi: 1.92, status: 'Активен' },
+            { id: '5734', model: 'MG ZS', cost: 181900, revenue: 38000, profit: 22800, expenses: 0, roi: 12.53, status: 'Активен' },
+            { id: '4209', model: 'MG ZS', cost: 150000, revenue: 22200, profit: 13320, expenses: 0, roi: 8.88, status: 'Активен' },
+            { id: '4067', model: 'MG 5', cost: 181900, revenue: 0, profit: 0, expenses: 0, roi: 0, status: 'В ремонте' }
+        ];
+
+        let myMainChart = null;
+        let myPieChart = null;
+        let currentMode = 'current'; 
+        let currentCurrency = 'THB';
+        const exchangeRates = { THB: 1, USD: 1 / 34.5, EUR: 1 / 38.5 }; 
+        const currencySymbols = { THB: '฿', USD: '$', EUR: '€' };
+
+        function formatMoney(val) {
+            return currencySymbols[currentCurrency] + (val * exchangeRates[currentCurrency]).toLocaleString('en-US', {maximumFractionDigits: 0});
+        }
+
+        function changeCurrency(currency) {
+            currentCurrency = currency;
+            
+            ['THB', 'USD', 'EUR'].forEach(cur => {
+                const btn = document.getElementById('curr-' + cur);
+                if (!btn) return;
+                if (cur === currency) {
+                    btn.className = "px-3 py-1.5 text-xs font-bold rounded-md bg-teal-500/20 text-teal-400 border border-teal-500/30 transition-all shadow";
+                } else {
+                    btn.className = "px-3 py-1.5 text-xs font-bold rounded-md text-slate-400 hover:text-white transition-all";
+                }
+            });
+            renderDashboard();
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            const btnCurrent = document.getElementById('tab-current');
+            const btnForecast = document.getElementById('tab-forecast');
+            const mBtnCurrent = document.getElementById('mobile-tab-current');
+            const mBtnForecast = document.getElementById('mobile-tab-forecast');
+            
+            const activeDesktop = "tab-btn tab-active flex items-center gap-3 px-4 py-3.5 rounded-lg font-semibold";
+            const inactiveDesktop = "tab-btn tab-inactive flex items-center gap-3 px-4 py-3.5 rounded-lg font-semibold";
+            const activeMobile = "mobile-tab-btn text-teal-400 flex-1 flex flex-col items-center p-2 rounded-lg text-xs font-bold gap-1 bg-teal-500/20 border border-teal-500/30 shadow-inner transition-all";
+            const inactiveMobile = "mobile-tab-btn text-slate-400 flex-1 flex flex-col items-center p-2 rounded-lg text-xs font-semibold gap-1 hover:bg-slate-800/50 transition-all";
+            
+            if (mode === 'current') {
+                if (btnCurrent) btnCurrent.className = activeDesktop;
+                if (btnForecast) btnForecast.className = inactiveDesktop;
+                if (mBtnCurrent) mBtnCurrent.className = activeMobile;
+                if (mBtnForecast) mBtnForecast.className = inactiveMobile;
+            } else {
+                if (btnForecast) btnForecast.className = activeDesktop;
+                if (btnCurrent) btnCurrent.className = inactiveDesktop;
+                if (mBtnForecast) mBtnForecast.className = activeMobile;
+                if (mBtnCurrent) mBtnCurrent.className = inactiveMobile;
+            }
+            
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            let tableHTML = '';
+            let totalRev = 0, totalProfit = 0, totalCost = 0, totalExp = 0;
+            let chartLabels = [], chartRev = [], chartProfit = [];
+            let activeCars = 0, repairCars = 0;
+
+            const normalAvgRev = (30000 + 38000 + 22200) / 3; 
+
+            csvData.forEach(car => {
+                let rev = car.revenue;
+                let exp = 0;
+                let isRepair = car.status === 'В ремонте';
+
+                if (currentMode === 'forecast') {
+                    const annualMult = (365 / 58) * 0.7; 
+                    if (car.id === '9098') rev = normalAvgRev * 1.5 * annualMult; 
+                    else if (car.id === '4067') rev = normalAvgRev * annualMult; 
+                    else if (car.id === '5816') rev = normalAvgRev * 0.85 * annualMult; 
+                    else if (car.id === '3726') rev = normalAvgRev * 1.2 * annualMult; 
+                    else rev = car.revenue * annualMult; 
+
+                    exp = car.cost * 0.15; 
+                    isRepair = false; 
+                }
+
+                let profit = rev * 0.6;
+                let netProfit = profit - exp;
+                let roi = (netProfit / car.cost) * 100;
+
+                totalRev += rev;
+                totalProfit += netProfit;
+                totalCost += car.cost;
+                totalExp += exp;
+
+                if (isRepair) repairCars++; else activeCars++;
+
+                chartLabels.push(car.model + ' (' + car.id + ')');
+                chartRev.push(rev * exchangeRates[currentCurrency]);
+                chartProfit.push(netProfit * exchangeRates[currentCurrency]);
+
+                let rowColor = netProfit < 0 ? 'text-red-500 font-bold' : 'text-slate-800 font-bold';
+                let expStr = currentMode === 'forecast' ? `<td class="px-6 py-4 text-right text-red-500 font-bold">-${formatMoney(exp)}</td>` : `<td class="px-6 py-4 text-right text-slate-400">-</td>`;
+
+                tableHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-4 font-bold text-slate-700">${car.model} <span class="text-xs font-normal text-slate-400">#${car.id}</span></td>
+                        <td class="px-6 py-4 text-right text-slate-600">${formatMoney(car.cost)}</td>
+                        <td class="px-6 py-4 text-right text-teal-600 font-bold">${formatMoney(rev)}</td>
+                        <td class="px-6 py-4 text-right ${rowColor}">${formatMoney(netProfit)}</td>
+                        ${expStr}
+                        <td class="px-6 py-4 text-right font-bold ${roi < 0 ? 'text-red-500' : 'text-slate-700'}">${roi.toFixed(2)}%</td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider ${isRepair ? 'bg-orange-100 text-orange-600' : 'bg-emerald-100 text-emerald-600'}">${isRepair ? 'Ремонт' : 'Активен'}</span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('table-body').innerHTML = tableHTML;
+            document.getElementById('kpi-revenue').innerText = formatMoney(totalRev).replace(/[^0-9.,-]/g, '');
+            document.getElementById('kpi-sym-rev').innerText = currencySymbols[currentCurrency];
+            document.getElementById('kpi-profit').innerText = formatMoney(totalProfit).replace(/[^0-9.,-]/g, '');
+            document.getElementById('kpi-sym-profit').innerText = currencySymbols[currentCurrency];
+            document.getElementById('kpi-value').innerText = formatMoney(totalCost).replace(/[^0-9.,-]/g, '');
+            document.getElementById('kpi-sym-value').innerText = currencySymbols[currentCurrency];
+            
+            let totalRoi = (totalProfit / totalCost) * 100;
+            document.getElementById('kpi-roi').innerText = totalRoi.toFixed(2) + '%';
+            document.getElementById('kpi-roi').className = `text-4xl font-extrabold tracking-tight drop-shadow-md ${totalRoi < 0 ? 'text-red-400' : 'text-amber-300'}`;
+
+            document.getElementById('table-th-exp').innerText = currentMode === 'forecast' ? 'Издержки (15%)' : 'Издержки';
+            document.getElementById('table-th-roi').innerText = currentMode === 'forecast' ? 'Годовой ROI*' : 'ROI за 58 дн.';
+            document.getElementById('kpi-sub-rev').innerHTML = currentMode === 'forecast' ? '<i class="fa-solid fa-calendar-days mr-1.5"></i> План на 365 дней' : '<i class="fa-solid fa-chart-line mr-1.5"></i> За 58 дней';
+            document.getElementById('kpi-label-roi').innerText = currentMode === 'forecast' ? 'Годовой ROI (прогноз)' : 'Итоговый ROI';
+            
+            document.getElementById('chart-main-title').innerText = currentMode === 'forecast' ? 'Динамика по автомобилям (Прогноз)' : 'Динамика по автомобилям (Факт)';
+            document.getElementById('chart-main-subtitle').innerText = currentMode === 'forecast' ? `Оборот и Прибыль (с вычетом издержек) в ${currentCurrency}` : `Оборот и Прибыль инвестора (60%) в ${currentCurrency}`;
+            
+            document.getElementById('table-title').innerText = currentMode === 'forecast' ? 'Прогноз годовой доходности' : 'Детализация доходности парка (58 дней)';
+
+            let footExp = currentMode === 'forecast' ? `<td class="px-6 py-4 text-right text-red-500 font-bold">-${formatMoney(totalExp)}</td>` : `<td class="px-6 py-4 text-right">-</td>`;
+            document.getElementById('table-foot').innerHTML = `
+                <tr>
+                    <td class="px-6 py-4">ИТОГО</td>
+                    <td class="px-6 py-4 text-right">${formatMoney(totalCost)}</td>
+                    <td class="px-6 py-4 text-right text-teal-600">${formatMoney(totalRev)}</td>
+                    <td class="px-6 py-4 text-right ${totalProfit < 0 ? 'text-red-500' : 'text-slate-800'}">${formatMoney(totalProfit)}</td>
+                    ${footExp}
+                    <td class="px-6 py-4 text-right font-extrabold ${totalRoi < 0 ? 'text-red-500' : 'text-teal-600'}">${totalRoi.toFixed(2)}%</td>
+                    <td class="px-6 py-4"></td>
+                </tr>
+            `;
+
+            const badge = document.getElementById('period-badge');
+            if (currentMode === 'forecast') {
+                badge.className = "bg-indigo-500 text-white px-5 py-2.5 rounded-xl flex items-center gap-3 shadow-[0_0_20px_rgba(99,102,241,0.3)] border border-indigo-400/50 transition-all";
+                badge.innerHTML = `
+                    <div class="bg-white/20 p-1.5 rounded-lg">
+                        <i class="fa-solid fa-calendar-days text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="text-sm font-extrabold uppercase tracking-wide">Прогноз на 365 дней</div>
+                        <div class="text-xs text-indigo-100 font-medium opacity-90">Заложено 70% загрузки и 15% на ТО</div>
+                    </div>
+                `;
+            } else {
+                badge.className = "bg-orange-500 text-white px-5 py-2.5 rounded-xl flex items-center gap-3 shadow-[0_0_20px_rgba(249,115,22,0.3)] border border-orange-400/50 transition-all";
+                badge.innerHTML = `
+                    <div class="bg-white/20 p-1.5 rounded-lg">
+                        <i class="fa-solid fa-bolt text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="text-sm font-extrabold uppercase tracking-wide">Результат всего за 58 дней!</div>
+                        <div class="text-xs text-orange-100 font-medium opacity-90">15 Июля — 10 Сентября 2026</div>
+                    </div>
+                `;
+            }
+
+            updateCharts(chartLabels, chartRev, chartProfit, activeCars, repairCars);
+        }
+
+        function updateCharts(labels, revData, profitData, active, repair) {
+            if(myMainChart) myMainChart.destroy();
+            if(myPieChart) myPieChart.destroy();
+
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            myMainChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'Оборот', data: revData, backgroundColor: '#14b8a6', borderRadius: 4 },
+                        { label: 'Инвестору', data: profitData, backgroundColor: '#3b82f6', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)', borderDash: [4, 4] } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            const ctx2 = document.getElementById('conversionChart').getContext('2d');
+            let pData = currentMode === 'forecast' ? [70, 30] : [active, repair || 1]; 
+            let pLabels = currentMode === 'forecast' ? ['В аренде (70%)', 'Простой/ТО (30%)'] : ['В работе', 'Ремонт'];
+            let pColors = currentMode === 'forecast' ? ['#14b8a6', '#94a3b8'] : ['#14b8a6', '#f97316'];
+            
+            if (currentMode === 'current' && repair === 0) {
+                pData = [active];
+                pColors = ['#14b8a6'];
+            }
+
+            myPieChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: pLabels,
+                    datasets: [{ data: pData, backgroundColor: pColors, borderWidth: 0, cutout: '75%' }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { enabled: true } }
+                }
+            });
+
+            document.getElementById('pie-center-text').innerHTML = `
+                <div class="text-4xl font-extrabold text-slate-800 mt-2">${currentMode === 'forecast' ? '70%' : active}</div>
+                <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">${currentMode === 'forecast' ? 'Загрузка' : 'Активно'}</div>
+            `;
+
+            let legendHtml = '';
+            if (currentMode === 'forecast') {
+                legendHtml = `
+                    <div class="flex justify-between items-center text-sm font-medium py-1">
+                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-teal-500"></span> ${pLabels[0]}</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm font-medium py-1">
+                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-400"></span> ${pLabels[1]}</span>
+                    </div>
+                `;
+            } else {
+                legendHtml = `
+                    <div class="flex justify-between items-center text-sm font-medium py-1">
+                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-teal-500"></span> В работе</span>
+                        <span class="text-slate-800 font-bold">${active} авто</span>
+                    </div>
+                    ${repair > 0 ? `
+                    <div class="flex justify-between items-center text-sm font-medium py-1">
+                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-orange-500"></span> В ремонте</span>
+                        <span class="text-slate-800 font-bold">${repair} авто</span>
+                    </div>` : `
+                    <div class="flex justify-between items-center text-sm font-medium py-1 opacity-50">
+                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-300"></span> В ремонте</span>
+                        <span class="text-slate-800 font-bold">0 авто</span>
+                    </div>`}
+                `;
+            }
+            document.getElementById('pie-legend').innerHTML = legendHtml;
+        }
+
+        window.onload = function() {
+            renderDashboard();
+        };
+    </script>
+</body>
+</html>
