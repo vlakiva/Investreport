@@ -59,7 +59,7 @@
                 <i class="fa-solid fa-calendar-day w-5 text-center text-lg"></i> 
                 <div>
                     <div class="text-sm">Текущие цифры</div>
-                    <div class="text-[10px] opacity-70 font-normal mt-0.5">Фактические данные (58 дн.)</div>
+                    <div class="text-[10px] opacity-70 font-normal mt-0.5">Фактические данные (5 мес.)</div>
                 </div>
             </a>
             
@@ -67,7 +67,7 @@
                 <i class="fa-solid fa-chart-line w-5 text-center text-lg"></i> 
                 <div>
                     <div class="text-sm">Экстраполяция на год</div>
-                    <div class="text-[10px] opacity-70 font-normal mt-0.5">70% загр. | -15% издержки</div>
+                    <div class="text-[10px] opacity-70 font-normal mt-0.5">База 5 мес. (×2.4) | -15% ТО</div>
                 </div>
             </a>
         </nav>
@@ -107,8 +107,8 @@
                         <i class="fa-solid fa-bolt text-lg"></i>
                     </div>
                     <div>
-                        <div class="text-sm font-extrabold uppercase tracking-wide">Результат всего за 58 дней!</div>
-                        <div class="text-xs text-orange-100 font-medium opacity-90">15 Июля — 10 Сентября 2026</div>
+                        <div class="text-sm font-extrabold uppercase tracking-wide">Результат за 5 месяцев</div>
+                        <div class="text-xs text-orange-100 font-medium opacity-90">Июль — Ноябрь 2026</div>
                     </div>
                 </div>
                 <div class="flex items-center gap-4 w-full justify-between sm:justify-end">
@@ -135,7 +135,7 @@
                     <h3 class="text-3xl font-extrabold tracking-tight" id="kpi-revenue">0</h3>
                 </div>
                 <div class="mt-4 flex items-center text-xs font-semibold bg-white/20 w-max px-2.5 py-1.5 rounded-lg" id="kpi-sub-rev">
-                    <i class="fa-solid fa-chart-line mr-1.5"></i> За 58 дней
+                    <i class="fa-solid fa-chart-line mr-1.5"></i> За 5 месяцев
                 </div>
             </div>
 
@@ -160,7 +160,7 @@
                 <p class="text-blue-100 text-sm font-medium mb-1">Стоимость активов</p>
                 <div class="flex items-baseline gap-1">
                     <span class="text-xl font-bold" id="kpi-sym-value">฿</span>
-                    <h3 class="text-3xl font-extrabold tracking-tight" id="kpi-value">1,258,520</h3>
+                    <h3 class="text-3xl font-extrabold tracking-tight" id="kpi-value">0</h3>
                 </div>
                 <div class="mt-4 flex items-center text-xs font-semibold bg-white/20 w-max px-2.5 py-1.5 rounded-lg" id="kpi-sub-assets">
                     7 автомобилей
@@ -176,7 +176,7 @@
                     <h3 class="text-4xl font-extrabold tracking-tight text-amber-300 drop-shadow-md" id="kpi-roi">0%</h3>
                 </div>
                 <div class="mt-4 flex items-center text-xs font-semibold bg-white/10 w-max px-2.5 py-1.5 rounded-lg text-amber-200" id="kpi-sub-roi">
-                    <i class="fa-solid fa-arrow-trend-up mr-1.5"></i> Динамика старта
+                    <i class="fa-solid fa-arrow-trend-up mr-1.5"></i> За 5 месяцев
                 </div>
             </div>
         </div>
@@ -218,7 +218,7 @@
         <div class="content-card overflow-hidden mb-8">
             <div class="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h3 class="text-lg font-extrabold text-slate-800" id="table-title">Детализация доходности парка (58 дней)</h3>
+                    <h3 class="text-lg font-extrabold text-slate-800" id="table-title">Детализация доходности парка (5 мес.)</h3>
                     <p class="text-xs text-slate-500 font-medium mt-1" id="table-subtitle">Сводка по каждой единице автопарка</p>
                 </div>
             </div>
@@ -228,10 +228,10 @@
                         <tr class="bg-slate-50 text-slate-400 text-[11px] uppercase tracking-wider font-bold">
                             <th class="px-6 py-4">Модель и Номер</th>
                             <th class="px-6 py-4 text-right">Стоимость авто</th>
-                            <th class="px-6 py-4 text-right">Оборот</th>
+                            <th class="px-6 py-4 text-right" id="table-th-rev">Оборот <span class="normal-case font-medium">(доход минус издержки)</span></th>
                             <th class="px-6 py-4 text-right">Прибыль инвестора (60%)</th>
-                            <th class="px-6 py-4 text-right" id="table-th-exp">Издержки</th>
-                            <th class="px-6 py-4 text-right" id="table-th-roi">ROI за 58 дн.</th>
+                            <th class="px-6 py-4 text-right hidden" id="table-th-exp">Издержки</th>
+                            <th class="px-6 py-4 text-right" id="table-th-roi">ROI за 5 мес.</th>
                             <th class="px-6 py-4 text-center">Статус</th>
                         </tr>
                     </thead>
@@ -269,14 +269,18 @@
     </div>
 
     <script>
+        const PERIOD_MONTHS = 5;
+        const FORECAST_MONTHS = 12;
+        const ANNUAL_EXTRAPOLATION_FACTOR = FORECAST_MONTHS / PERIOD_MONTHS; // 2.4
+
         const csvData = [
-            { id: '9098', model: 'MG HS', cost: 235400, revenue: 25000, profit: 15000, expenses: 0, roi: 6.37, status: 'Активен' },
-            { id: '5816', model: 'Mazda 2', cost: 171200, revenue: 3200, profit: 1920, expenses: 0, roi: 1.12, status: 'Активен' },
-            { id: '5213', model: 'MG ZS', cost: 134820, revenue: 30000, profit: 18000, expenses: 0, roi: 13.35, status: 'Активен' },
-            { id: '3726', model: 'MG ZS', cost: 203300, revenue: 6500, profit: 3900, expenses: 0, roi: 1.92, status: 'Активен' },
-            { id: '5734', model: 'MG ZS', cost: 181900, revenue: 38000, profit: 22800, expenses: 0, roi: 12.53, status: 'Активен' },
-            { id: '4209', model: 'MG ZS', cost: 150000, revenue: 22200, profit: 13320, expenses: 0, roi: 8.88, status: 'Активен' },
-            { id: '4067', model: 'MG 5', cost: 181900, revenue: 0, profit: 0, expenses: 0, roi: 0, status: 'В ремонте' }
+            { id: '9098', model: 'MG HS', cost: 235400, revenue: 50000, profit: 30000, expenses: 0, roi: 12.74, status: 'Активен' },
+            { id: '5816', model: 'Mazda 2', cost: 171200, revenue: 33200, profit: 19920, expenses: 0, roi: 11.64, status: 'Активен' },
+            { id: '5213', model: 'MG ZS', cost: 134820, revenue: 70650, profit: 42390, expenses: 0, roi: 31.44, status: 'Активен' },
+            { id: '3726', model: 'MG ZS', cost: 203300, revenue: 22900, profit: 13740, expenses: 0, roi: 6.76, status: 'Активен' },
+            { id: '5734', model: 'MG ZS', cost: 181900, revenue: 86600, profit: 51960, expenses: 0, roi: 28.57, status: 'Активен' },
+            { id: '4209', model: 'MG ZS', cost: 150000, revenue: 51000, profit: 30600, expenses: 0, roi: 20.40, status: 'Активен' },
+            { id: '4067', model: 'MG 5', cost: 181900, revenue: 54000, profit: 32400, expenses: 0, roi: 17.81, status: 'Активен' }
         ];
 
         let myMainChart = null;
@@ -286,8 +290,12 @@
         const exchangeRates = { THB: 1, USD: 1 / 34.5, EUR: 1 / 38.5 }; 
         const currencySymbols = { THB: '฿', USD: '$', EUR: '€' };
 
+        function formatNumber(val) {
+            return Math.round(val * exchangeRates[currentCurrency]).toLocaleString('en-US');
+        }
+
         function formatMoney(val) {
-            return currencySymbols[currentCurrency] + (val * exchangeRates[currentCurrency]).toLocaleString('en-US', {maximumFractionDigits: 0});
+            return currencySymbols[currentCurrency] + formatNumber(val);
         }
 
         function changeCurrency(currency) {
@@ -339,23 +347,17 @@
             let chartLabels = [], chartRev = [], chartProfit = [];
             let activeCars = 0, repairCars = 0;
 
-            const normalAvgRev = (30000 + 38000 + 22200) / 3; 
-
             csvData.forEach(car => {
                 let rev = car.revenue;
                 let exp = 0;
                 let isRepair = car.status === 'В ремонте';
 
                 if (currentMode === 'forecast') {
-                    const annualMult = (365 / 58) * 0.7; 
-                    if (car.id === '9098') rev = normalAvgRev * 1.5 * annualMult; 
-                    else if (car.id === '4067') rev = normalAvgRev * annualMult; 
-                    else if (car.id === '5816') rev = normalAvgRev * 0.85 * annualMult; 
-                    else if (car.id === '3726') rev = normalAvgRev * 1.2 * annualMult; 
-                    else rev = car.revenue * annualMult; 
-
-                    exp = car.cost * 0.15; 
-                    isRepair = false; 
+                    // Экстраполяция фактического оборота за 5 мес. (июль–ноябрь) на 12 мес. (×2.4)
+                    // Фактические данные за 5 мес. уже отражают реальную загрузку и простои автопарка
+                    rev = car.revenue * ANNUAL_EXTRAPOLATION_FACTOR;
+                    exp = car.cost * 0.15; // 15% годовых от стоимости авто на страховку и ТО
+                    isRepair = false;
                 }
 
                 let profit = rev * 0.6;
@@ -374,7 +376,7 @@
                 chartProfit.push(netProfit * exchangeRates[currentCurrency]);
 
                 let rowColor = netProfit < 0 ? 'text-red-500 font-bold' : 'text-slate-800 font-bold';
-                let expStr = currentMode === 'forecast' ? `<td class="px-6 py-4 text-right text-red-500 font-bold">-${formatMoney(exp)}</td>` : `<td class="px-6 py-4 text-right text-slate-400">-</td>`;
+                let expStr = currentMode === 'forecast' ? `<td class="px-6 py-4 text-right text-red-500 font-bold">-${formatMoney(exp)}</td>` : '';
 
                 tableHTML += `
                     <tr class="hover:bg-slate-50 transition-colors">
@@ -392,28 +394,40 @@
             });
 
             document.getElementById('table-body').innerHTML = tableHTML;
-            document.getElementById('kpi-revenue').innerText = formatMoney(totalRev).replace(/[^0-9.,-]/g, '');
+            document.getElementById('kpi-revenue').innerText = formatNumber(totalRev);
             document.getElementById('kpi-sym-rev').innerText = currencySymbols[currentCurrency];
-            document.getElementById('kpi-profit').innerText = formatMoney(totalProfit).replace(/[^0-9.,-]/g, '');
+            document.getElementById('kpi-profit').innerText = formatNumber(totalProfit);
             document.getElementById('kpi-sym-profit').innerText = currencySymbols[currentCurrency];
-            document.getElementById('kpi-value').innerText = formatMoney(totalCost).replace(/[^0-9.,-]/g, '');
+            document.getElementById('kpi-value').innerText = formatNumber(totalCost);
             document.getElementById('kpi-sym-value').innerText = currencySymbols[currentCurrency];
+            document.getElementById('kpi-sub-assets').innerText = `${csvData.length} автомобилей`;
             
             let totalRoi = (totalProfit / totalCost) * 100;
             document.getElementById('kpi-roi').innerText = totalRoi.toFixed(2) + '%';
             document.getElementById('kpi-roi').className = `text-4xl font-extrabold tracking-tight drop-shadow-md ${totalRoi < 0 ? 'text-red-400' : 'text-amber-300'}`;
 
-            document.getElementById('table-th-exp').innerText = currentMode === 'forecast' ? 'Издержки (15%)' : 'Издержки';
-            document.getElementById('table-th-roi').innerText = currentMode === 'forecast' ? 'Годовой ROI*' : 'ROI за 58 дн.';
-            document.getElementById('kpi-sub-rev').innerHTML = currentMode === 'forecast' ? '<i class="fa-solid fa-calendar-days mr-1.5"></i> План на 365 дней' : '<i class="fa-solid fa-chart-line mr-1.5"></i> За 58 дней';
+            const thRev = document.getElementById('table-th-rev');
+            const thExp = document.getElementById('table-th-exp');
+            if (currentMode === 'forecast') {
+                thRev.innerHTML = 'Оборот';
+                thExp.classList.remove('hidden');
+                thExp.innerText = 'Издержки (15%)';
+            } else {
+                thRev.innerHTML = 'Оборот <span class="normal-case font-medium">(доход минус издержки)</span>';
+                thExp.classList.add('hidden');
+            }
+            document.getElementById('table-th-roi').innerText = currentMode === 'forecast' ? 'Годовой ROI*' : 'ROI за 5 мес.';
+            document.getElementById('kpi-sub-rev').innerHTML = currentMode === 'forecast' ? '<i class="fa-solid fa-calendar-days mr-1.5"></i> Прогноз на 12 мес.' : '<i class="fa-solid fa-chart-line mr-1.5"></i> За 5 месяцев';
             document.getElementById('kpi-label-roi').innerText = currentMode === 'forecast' ? 'Годовой ROI (прогноз)' : 'Итоговый ROI';
+            document.getElementById('kpi-sub-roi').innerHTML = currentMode === 'forecast' ? '<i class="fa-solid fa-arrow-trend-up mr-1.5"></i> С учетом 15% ТО' : '<i class="fa-solid fa-arrow-trend-up mr-1.5"></i> За 5 месяцев';
             
-            document.getElementById('chart-main-title').innerText = currentMode === 'forecast' ? 'Динамика по автомобилям (Прогноз)' : 'Динамика по автомобилям (Факт)';
-            document.getElementById('chart-main-subtitle').innerText = currentMode === 'forecast' ? `Оборот и Прибыль (с вычетом издержек) в ${currentCurrency}` : `Оборот и Прибыль инвестора (60%) в ${currentCurrency}`;
+            document.getElementById('chart-main-title').innerText = currentMode === 'forecast' ? 'Динамика по автомобилям (Прогноз на год)' : 'Динамика по автомобилям (Факт за 5 мес.)';
+            document.getElementById('chart-main-subtitle').innerText = currentMode === 'forecast' ? `Оборот и Прибыль (с вычетом 15% издержек) в ${currentCurrency}` : `Оборот и Прибыль инвестора (60%) в ${currentCurrency}`;
+            document.getElementById('chart-pie-subtitle').innerText = currentMode === 'forecast' ? 'Целевая модель загрузки автопарка' : 'Соотношение рабочих машин';
             
-            document.getElementById('table-title').innerText = currentMode === 'forecast' ? 'Прогноз годовой доходности' : 'Детализация доходности парка (58 дней)';
+            document.getElementById('table-title').innerText = currentMode === 'forecast' ? 'Прогноз годовой доходности (12 мес.)' : 'Детализация доходности парка (5 мес.)';
 
-            let footExp = currentMode === 'forecast' ? `<td class="px-6 py-4 text-right text-red-500 font-bold">-${formatMoney(totalExp)}</td>` : `<td class="px-6 py-4 text-right">-</td>`;
+            let footExp = currentMode === 'forecast' ? `<td class="px-6 py-4 text-right text-red-500 font-bold">-${formatMoney(totalExp)}</td>` : '';
             document.getElementById('table-foot').innerHTML = `
                 <tr>
                     <td class="px-6 py-4">ИТОГО</td>
@@ -434,8 +448,8 @@
                         <i class="fa-solid fa-calendar-days text-lg"></i>
                     </div>
                     <div>
-                        <div class="text-sm font-extrabold uppercase tracking-wide">Прогноз на 365 дней</div>
-                        <div class="text-xs text-indigo-100 font-medium opacity-90">Заложено 70% загрузки и 15% на ТО</div>
+                        <div class="text-sm font-extrabold uppercase tracking-wide">Прогноз на год (12 мес.)</div>
+                        <div class="text-xs text-indigo-100 font-medium opacity-90">Экстраполяция 5 мес. (×2.4) и 15% на ТО</div>
                     </div>
                 `;
             } else {
@@ -445,8 +459,8 @@
                         <i class="fa-solid fa-bolt text-lg"></i>
                     </div>
                     <div>
-                        <div class="text-sm font-extrabold uppercase tracking-wide">Результат всего за 58 дней!</div>
-                        <div class="text-xs text-orange-100 font-medium opacity-90">15 Июля — 10 Сентября 2026</div>
+                        <div class="text-sm font-extrabold uppercase tracking-wide">Результат за 5 месяцев</div>
+                        <div class="text-xs text-orange-100 font-medium opacity-90">Июль — Ноябрь 2026</div>
                     </div>
                 `;
             }
@@ -455,91 +469,104 @@
         }
 
         function updateCharts(labels, revData, profitData, active, repair) {
-            if(myMainChart) myMainChart.destroy();
-            if(myPieChart) myPieChart.destroy();
+            try {
+                if(myMainChart) myMainChart.destroy();
+                if(myPieChart) myPieChart.destroy();
 
-            const ctx = document.getElementById('mainChart').getContext('2d');
-            myMainChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        { label: 'Оборот', data: revData, backgroundColor: '#14b8a6', borderRadius: 4 },
-                        { label: 'Инвестору', data: profitData, backgroundColor: '#3b82f6', borderRadius: 4 }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)', borderDash: [4, 4] } },
-                        x: { grid: { display: false } }
+                const ctx = document.getElementById('mainChart').getContext('2d');
+                myMainChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            { label: 'Оборот', data: revData, backgroundColor: '#14b8a6', borderRadius: 4 },
+                            { label: 'Инвестору', data: profitData, backgroundColor: '#3b82f6', borderRadius: 4 }
+                        ]
                     },
-                    plugins: { legend: { display: false } }
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)', borderDash: [4, 4] } },
+                            x: { grid: { display: false } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+
+                const ctx2 = document.getElementById('conversionChart').getContext('2d');
+                let pData = currentMode === 'forecast' ? [70, 30] : [active, repair || 1]; 
+                let pLabels = currentMode === 'forecast' ? ['В аренде (~70%)', 'Простой/ТО (~30%)'] : ['В работе', 'Ремонт'];
+                let pColors = currentMode === 'forecast' ? ['#14b8a6', '#94a3b8'] : ['#14b8a6', '#f97316'];
+                
+                if (currentMode === 'current' && repair === 0) {
+                    pData = [active];
+                    pLabels = ['В работе'];
+                    pColors = ['#14b8a6'];
                 }
-            });
 
-            const ctx2 = document.getElementById('conversionChart').getContext('2d');
-            let pData = currentMode === 'forecast' ? [70, 30] : [active, repair || 1]; 
-            let pLabels = currentMode === 'forecast' ? ['В аренде (70%)', 'Простой/ТО (30%)'] : ['В работе', 'Ремонт'];
-            let pColors = currentMode === 'forecast' ? ['#14b8a6', '#94a3b8'] : ['#14b8a6', '#f97316'];
-            
-            if (currentMode === 'current' && repair === 0) {
-                pData = [active];
-                pColors = ['#14b8a6'];
-            }
+                myPieChart = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: pLabels,
+                        datasets: [{ data: pData, backgroundColor: pColors, borderWidth: 0, cutout: '75%' }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { enabled: true } }
+                    }
+                });
 
-            myPieChart = new Chart(ctx2, {
-                type: 'doughnut',
-                data: {
-                    labels: pLabels,
-                    datasets: [{ data: pData, backgroundColor: pColors, borderWidth: 0, cutout: '75%' }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false }, tooltip: { enabled: true } }
+                document.getElementById('pie-center-text').innerHTML = `
+                    <div class="text-4xl font-extrabold text-slate-800 mt-2">${currentMode === 'forecast' ? '~70%' : active}</div>
+                    <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">${currentMode === 'forecast' ? 'Ср. загрузка' : 'Активно'}</div>
+                `;
+
+                let legendHtml = '';
+                if (currentMode === 'forecast') {
+                    legendHtml = `
+                        <div class="flex justify-between items-center text-sm font-medium py-1">
+                            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-teal-500"></span> ${pLabels[0]}</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm font-medium py-1">
+                            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-400"></span> ${pLabels[1]}</span>
+                        </div>
+                    `;
+                } else {
+                    legendHtml = `
+                        <div class="flex justify-between items-center text-sm font-medium py-1">
+                            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-teal-500"></span> В работе</span>
+                            <span class="text-slate-800 font-bold">${active} авто</span>
+                        </div>
+                        ${repair > 0 ? `
+                        <div class="flex justify-between items-center text-sm font-medium py-1">
+                            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-orange-500"></span> В ремонте</span>
+                            <span class="text-slate-800 font-bold">${repair} авто</span>
+                        </div>` : `
+                        <div class="flex justify-between items-center text-sm font-medium py-1 opacity-50">
+                            <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-300"></span> В ремонте</span>
+                            <span class="text-slate-800 font-bold">0 авто</span>
+                        </div>`}
+                    `;
                 }
-            });
-
-            document.getElementById('pie-center-text').innerHTML = `
-                <div class="text-4xl font-extrabold text-slate-800 mt-2">${currentMode === 'forecast' ? '70%' : active}</div>
-                <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">${currentMode === 'forecast' ? 'Загрузка' : 'Активно'}</div>
-            `;
-
-            let legendHtml = '';
-            if (currentMode === 'forecast') {
-                legendHtml = `
-                    <div class="flex justify-between items-center text-sm font-medium py-1">
-                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-teal-500"></span> ${pLabels[0]}</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm font-medium py-1">
-                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-400"></span> ${pLabels[1]}</span>
-                    </div>
-                `;
-            } else {
-                legendHtml = `
-                    <div class="flex justify-between items-center text-sm font-medium py-1">
-                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-teal-500"></span> В работе</span>
-                        <span class="text-slate-800 font-bold">${active} авто</span>
-                    </div>
-                    ${repair > 0 ? `
-                    <div class="flex justify-between items-center text-sm font-medium py-1">
-                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-orange-500"></span> В ремонте</span>
-                        <span class="text-slate-800 font-bold">${repair} авто</span>
-                    </div>` : `
-                    <div class="flex justify-between items-center text-sm font-medium py-1 opacity-50">
-                        <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-300"></span> В ремонте</span>
-                        <span class="text-slate-800 font-bold">0 авто</span>
-                    </div>`}
-                `;
+                document.getElementById('pie-legend').innerHTML = legendHtml;
+            } catch (e) {
+                console.error("Ошибка отрисовки графиков, возможно блокировка в браузере:", e);
             }
-            document.getElementById('pie-legend').innerHTML = legendHtml;
         }
 
-        window.onload = function() {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', renderDashboard);
+        } else {
             renderDashboard();
-        };
+        }
+
+        setTimeout(function() {
+            if (document.getElementById('kpi-revenue').innerText === '0') {
+                renderDashboard();
+            }
+        }, 300);
     </script>
 </body>
 </html>
